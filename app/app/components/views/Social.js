@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Masthead from '../Masthead';
 import useReveal from '../useReveal';
 import Moodboards from './Moodboards';
