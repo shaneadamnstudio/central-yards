@@ -5,6 +5,104 @@ import Masthead from '../Masthead';
 import useReveal from '../useReveal';
 import Moodboards from './Moodboards';
 
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WEEKDAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function monthCells(year, month) {
+  /* Monday-first, padded at both ends so the grid always reads as weeks */
+  const first = new Date(Date.UTC(year, month, 1));
+  const lead = (first.getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const cells = [];
+  for (let i = 0; i < lead; i += 1) {
+    const d = new Date(Date.UTC(year, month, 1 - (lead - i)));
+    cells.push({ day: d.getUTCDate(), key: d.toISOString().slice(0, 10), outside: true });
+  }
+  for (let d = 1; d <= days; d += 1) {
+    const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    cells.push({ day: d, key, outside: false });
+  }
+  while (cells.length % 7 !== 0) {
+    const last = new Date(cells[cells.length - 1].key + 'T00:00:00Z');
+    last.setUTCDate(last.getUTCDate() + 1);
+    cells.push({ day: last.getUTCDate(), key: last.toISOString().slice(0, 10), outside: true });
+  }
+  return cells;
+}
+
+function SocialCalendar({ posts, open, month, setMonth, isAdam }) {
+  const dated = posts.filter((p) => p.scheduled_for);
+  const undated = posts.filter((p) => !p.scheduled_for);
+  const year = month.getFullYear();
+  const m = month.getMonth();
+  const today = new Date().toISOString().slice(0, 10);
+  const cells = monthCells(year, m);
+  const byDay = {};
+  dated.forEach((p) => {
+    const k = String(p.scheduled_for).slice(0, 10);
+    (byDay[k] = byDay[k] || []).push(p);
+  });
+
+  const shift = (n) => {
+    const d = new Date(Date.UTC(year, m + n, 1));
+    setMonth(d);
+  };
+
+  return (
+    <>
+      <div className="cal-toolbar" style={{ marginBottom: 10 }}>
+        <div className="cal-nav">
+          <button className="btn btn-sm" onClick={() => shift(-1)} aria-label="Previous month">&larr;</button>
+          <span className="cal-title">{MONTHS[m]} {year}</span>
+          <button className="btn btn-sm" onClick={() => shift(1)} aria-label="Next month">&rarr;</button>
+        </div>
+        <span className="spacer" />
+        <span className="cal-count">{dated.length} scheduled</span>
+      </div>
+
+      <div className="monthview">
+        <div className="mv-weekdays">
+          {WEEKDAYS.map((w) => <span key={w}>{w}</span>)}
+        </div>
+        <div className="mv-grid">
+          {cells.map((c) => (
+            <div key={c.key} className={'mv-cell' + (c.outside ? ' mv-outside' : '') + (c.key === today ? ' mv-today' : '')}>
+              <div className="mv-daynum">{c.day}</div>
+              <div className="mv-items">
+                {(byDay[c.key] || []).map((p) => (
+                  <button
+                    key={p.id}
+                    className={'mv-post' + (p.status === 'ready' ? ' mv-post-ready' : '')}
+                    onClick={() => open('social', p.id)}
+                    title={p.title}
+                  >
+                    {p.channel ? <span className="mv-post-ch">{p.channel}</span> : null}
+                    {p.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {undated.length ? (
+        <section className="mv-unscheduled">
+          <p className="eyebrow">Not scheduled yet · {undated.length}</p>
+          <div className="mv-unsched-row">
+            {undated.map((p) => (
+              <button key={p.id} className="mv-unsched" onClick={() => open('social', p.id)}>
+                <span>{p.title}</span>
+                {p.theme ? <em>{p.theme}</em> : null}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
 const STAGES = [
   { key: 'dump', name: 'Brain dump', color: 'var(--faint)' },
   { key: 'developing', name: 'Developing', color: 'var(--tan)' },
@@ -12,13 +110,18 @@ const STAGES = [
   { key: 'shared', name: 'Shared', color: '#1a7a4a' },
 ];
 
-export default function Social({ data, open, isAdam }) {
+export default function Social({ data, open, isAdam, socialBoard }) {
   const { social_ideas } = data;
   /* Moodboards live here rather than in the navigation: both answer "what are we
      making and what does it look like", and a separate tab made the social
      calendar look empty by comparison. Every hook runs before any branch. */
-  const [mode, setMode] = useState('calendar');
+  const [mode, setMode] = useState(() => 'boards');
+  const focusBoard = socialBoard || null;
   const [stage, setStage] = useState('all');
+  const [month, setMonth] = useState(() => {
+    const d = new Date();
+    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), 1));
+  });
   const revealRef = useReveal([stage]);
 
   const shown = useMemo(
@@ -37,7 +140,7 @@ export default function Social({ data, open, isAdam }) {
     return (
       <>
         <div className="mode-bar">{modes}</div>
-        <Moodboards data={data} isAdam={isAdam} />
+        <Moodboards data={data} isAdam={isAdam} focusBoard={focusBoard} />
       </>
     );
   }
@@ -68,19 +171,7 @@ export default function Social({ data, open, isAdam }) {
             </p>
           </div>
         ) : (
-          <div className="idea-grid" ref={revealRef}>
-            {shared.map((s) => (
-              <button key={s.id} className="idea reveal" onClick={() => open('social', s.id)}>
-                <h4>{s.title}</h4>
-                {s.body ? <p>{s.body}</p> : null}
-                <div className="idea-meta">
-                  <span className="chip chip-shared">Shared for discussion</span>
-                  {s.theme ? <span className="chip">{s.theme}</span> : null}
-                  {s.channel ? <span className="chip">{s.channel}</span> : null}
-                </div>
-              </button>
-            ))}
-          </div>
+          <SocialCalendar posts={shared} open={open} month={month} setMonth={setMonth} />
         )}
       </>
     );
@@ -126,22 +217,7 @@ export default function Social({ data, open, isAdam }) {
           </p>
         </div>
       ) : (
-        <div className="idea-grid" ref={revealRef}>
-          {shown.map((s) => {
-            const st = STAGES.find((x) => x.key === s.status);
-            return (
-              <button key={s.id} className="idea reveal" onClick={() => open('social', s.id)}>
-                <h4>{s.title}</h4>
-                {s.body ? <p>{s.body}</p> : null}
-                <div className="idea-meta">
-                  {st ? <span className="chip" style={{ borderLeftColor: st.color }}>{st.name}</span> : null}
-                  {s.theme ? <span className="chip">{s.theme}</span> : null}
-                  {s.channel ? <span className="chip">{s.channel}</span> : null}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <SocialCalendar posts={shown} open={open} month={month} setMonth={setMonth} />
       )}
     </>
   );

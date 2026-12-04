@@ -51,6 +51,8 @@ export default function Workspace({ scope }) {
   const [data, setData] = useState(EMPTY);
   const [phase, setPhase] = useState('loading');
   const [sel, setSel] = useState(null);
+  /* a social post can send you to the board it was made from */
+  const [socialBoard, setSocialBoard] = useState(null);
   const [error, setError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [clock, setClock] = useState('');
@@ -289,7 +291,21 @@ export default function Workspace({ scope }) {
     );
   }
 
-  const ctx = { data: visible, full: data, isAdam, counts, open, config: data.config, placeActivation, setTaskStatus, saveError, setSaveError };
+  const refresh = useCallback(async () => {
+    try {
+      const r = await fetch('/api/workspace', { cache: 'no-store' });
+      const d = await r.json();
+      if (r.ok) setData((prev) => ({ ...prev, ...d }));
+    } catch { /* the drawer reports its own failure */ }
+  }, []);
+
+  const openBoard = useCallback((id) => {
+    setSocialBoard(id);
+    setView('social');
+    setSel(null);
+  }, []);
+
+  const ctx = { data: visible, full: data, isAdam, counts, open, openBoard, refresh, socialBoard, config: data.config, placeActivation, setTaskStatus, saveError, setSaveError };
 
   return (
     <>

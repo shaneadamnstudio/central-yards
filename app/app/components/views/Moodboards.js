@@ -75,7 +75,7 @@ function Block({ block, isAdam, onDelete, onExpand }) {
   );
 }
 
-export default function Moodboards({ data, isAdam }) {
+export default function Moodboards({ data, isAdam, focusBoard }) {
   const boards = data.boards || [];
   const blocks = data.board_blocks || [];
   const [active, setActive] = useState(null);
@@ -103,6 +103,11 @@ export default function Moodboards({ data, isAdam }) {
   const undoTimer = useRef(null);
   const [extraBoards, setExtraBoards] = useState([]);
   const [zoom, setZoom] = useState(null);
+
+  /* the drawer can hand us a board to open, and so can a reload of that intent */
+  useEffect(() => {
+    if (focusBoard && allBoards.some((b) => b.id === focusBoard)) setActive(focusBoard);
+  }, [focusBoard, allBoards]);
 
   useEffect(() => {
     if (!zoom) return undefined;

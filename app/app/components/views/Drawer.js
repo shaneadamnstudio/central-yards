@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 const TIER = {
   rapid: { name: 'Rapid', color: 'var(--rapid)' },
@@ -14,6 +14,46 @@ const QS = {
   confirmed: { name: 'Confirmed', color: '#1a7a4a' },
   on_hold: { name: 'On Hold', color: 'var(--rapid)' },
 };
+
+/** Set the day a post goes out. The calendar reads this column, so a date
+    entered here is the same one the grid draws. */
+function DateField({ id, value, onSaved }) {
+  const [v, setV] = useState(value ? String(value).slice(0, 10) : '');
+  const [busy, setBusy] = useState(false);
+  async function save(next) {
+    setBusy(true);
+    try {
+      const r = await fetch('/api/social', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, scheduled_for: next || null }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Could not save the date');
+      setV(next);
+      onSaved?.();
+    } catch (e) {
+      window.alert(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="field">
+      <label>Scheduled</label>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <input
+          type="date"
+          value={v}
+          disabled={busy}
+          onChange={(e) => save(e.target.value)}
+          style={{ font: 'inherit', fontSize: 13, padding: '4px 6px', border: '1px solid var(--rule)', background: 'transparent' }}
+        />
+        {v ? <button className="btn btn-sm" onClick={() => save('')} disabled={busy}>Clear</button> : null}
+      </div>
+    </div>
+  );
+}
 
 export default function Drawer({ sel, ctx, onClose }) {
   const { data } = ctx;
@@ -243,18 +283,73 @@ export default function Drawer({ sel, ctx, onClose }) {
     if (type === 'social') {
       const s = social_ideas.find((x) => x.id === id);
       if (!s) return { title: 'Not found' };
+      const boards = data.boards || [];
+      const board = boards.find((b) => b.id === s.board_id) || null;
+      const refs = board ? (data.board_blocks || []).filter((b) => b.board_id === board.id).slice(0, 6) : [];
+
       return {
         eyebrow: 'Social',
         title: s.title,
-        chips: [{ label: s.status }, s.theme ? { label: s.theme } : null].filter(Boolean),
+        chips: [s.status, s.theme, s.channel].filter(Boolean).map((t) => ({ label: t })),
         body: (
           <>
             {s.body ? <p className="drawer-sub">{s.body}</p> : null}
+
+            <div className="field-row">
+              <div className="field">
+                <label>Channel</label>
+                <div style={{ fontSize: 13.5 }}>{s.channel || 'Not set'}</div>
+              </div>
+              <div className="field">
+                <label>Theme</label>
+                <div style={{ fontSize: 13.5 }}>{s.theme || 'Not set'}</div>
+              </div>
+            </div>
+
+            {ctx.isAdam ? (
+              <DateField id={s.id} value={s.scheduled_for} onSaved={() => ctx.refresh?.()} />
+            ) : (
+              <div className="field">
+                <label>Scheduled</label>
+                <div style={{ fontSize: 13.5 }}>{s.scheduled_for || 'Not dated yet'}</div>
+              </div>
+            )}
+
             <div className="field">
               <label>Visibility</label>
               <div style={{ fontSize: 13.5 }}>
                 {s.visibility === 'internal' ? 'Internal, ADAM only' : 'Shared with Central Yards'}
               </div>
+            </div>
+
+            <div className="field">
+              <label>Direction{board ? ' · ' + (board.title || '') : ''}</label>
+              {refs.length ? (
+                <div className="drawer-refs">
+                  {refs.map((b) => (
+                    <div key={b.id} className={'drawer-ref dr-' + b.kind}>
+                      {b.kind === 'link' ? (
+                        <a className="dr-link" href={b.url} target="_blank" rel="noreferrer">
+                          {b.image_url ? <img src={b.image_url} alt="" loading="lazy" /> : <span className="dr-blank">{b.title}</span>}
+                        </a>
+                      ) : b.kind === 'image' && b.image_url ? (
+                        <img src={b.image_url} alt="" loading="lazy" />
+                      ) : (
+                        <span className="dr-note">{b.note || b.title}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ fontSize: 13, color: 'var(--muted)' }}>
+                  No board attached yet. Build the direction in Moodboards and it will show here.
+                </p>
+              )}
+              {board ? (
+                <button className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => ctx.openBoard?.(board.id)}>
+                  Open in moodboards
+                </button>
+              ) : null}
             </div>
           </>
         ),
