@@ -197,6 +197,22 @@ export default function Workspace({ scope }) {
     await write({ tasks: { [id]: status } }, 'task:' + id);
   }, [write]);
 
+  /* hooks must all run before the loading and error returns below, or the
+     second render has a different hook count and React unmounts the tree */
+  const refresh = useCallback(async () => {
+    try {
+      const r = await fetch('/api/workspace', { cache: 'no-store' });
+      const d = await r.json();
+      if (r.ok) setData((prev) => ({ ...prev, ...d }));
+    } catch { /* the drawer reports its own failure */ }
+  }, []);
+
+  const openBoard = useCallback((id) => {
+    setSocialBoard(id);
+    setView('social');
+    setSel(null);
+  }, []);
+
   const open = useCallback((type, id) => setSel({ type, id }), []);
   const close = useCallback(() => setSel(null), []);
 
@@ -291,19 +307,6 @@ export default function Workspace({ scope }) {
     );
   }
 
-  const refresh = useCallback(async () => {
-    try {
-      const r = await fetch('/api/workspace', { cache: 'no-store' });
-      const d = await r.json();
-      if (r.ok) setData((prev) => ({ ...prev, ...d }));
-    } catch { /* the drawer reports its own failure */ }
-  }, []);
-
-  const openBoard = useCallback((id) => {
-    setSocialBoard(id);
-    setView('social');
-    setSel(null);
-  }, []);
 
   const ctx = { data: visible, full: data, isAdam, counts, open, openBoard, refresh, socialBoard, config: data.config, placeActivation, setTaskStatus, saveError, setSaveError };
 
