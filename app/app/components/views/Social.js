@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import Masthead from '../Masthead';
 import useReveal from '../useReveal';
+import Moodboards from './Moodboards';
 
 const STAGES = [
   { key: 'dump', name: 'Brain dump', color: 'var(--faint)' },
@@ -13,6 +14,10 @@ const STAGES = [
 
 export default function Social({ data, open, isAdam }) {
   const { social_ideas } = data;
+  /* Moodboards live here rather than in the navigation: both answer "what are we
+     making and what does it look like", and a separate tab made the social
+     calendar look empty by comparison. Every hook runs before any branch. */
+  const [mode, setMode] = useState('calendar');
   const [stage, setStage] = useState('all');
   const revealRef = useReveal([stage]);
 
@@ -20,6 +25,22 @@ export default function Social({ data, open, isAdam }) {
     () => (stage === 'all' ? social_ideas : social_ideas.filter((s) => s.status === stage)),
     [social_ideas, stage]
   );
+
+  const modes = (
+    <span className="mb-cols" role="tablist" aria-label="Social views">
+      <button className={mode === 'calendar' ? 'on' : ''} onClick={() => setMode('calendar')}>Calendar</button>
+      <button className={mode === 'boards' ? 'on' : ''} onClick={() => setMode('boards')}>Moodboards</button>
+    </span>
+  );
+
+  if (mode === 'boards') {
+    return (
+      <>
+        <div className="mode-bar">{modes}</div>
+        <Moodboards data={data} isAdam={isAdam} />
+      </>
+    );
+  }
 
   if (!isAdam) {
     const shared = social_ideas.filter((s) => s.visibility === 'shared' || s.status === 'shared' || s.status === 'ready');
@@ -92,6 +113,7 @@ export default function Social({ data, open, isAdam }) {
         count={social_ideas.length}
         countLabel="Ideas in the dump"
         filter={filter}
+        actions={modes}
       />
 
       {shown.length === 0 ? (

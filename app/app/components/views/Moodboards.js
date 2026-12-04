@@ -69,9 +69,19 @@ export default function Moodboards({ data, isAdam }) {
   const [active, setActive] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [link, setLink] = useState('');
-  const [note, setNote] = useState('');
-  const [adding, setAdding] = useState(false);
+  /* one box, like Are.na's capture field: paste a link, type a thought, or drop
+     a file. Three buttons made the person choose before they had decided what
+     the thing was. */
+  const [entry, setEntry] = useState('');
+  const [dragOver, setDragOver] = useState(false);
+  const [layout, setLayout] = useState(() => {
+    if (typeof window === 'undefined') return 'masonry';
+    return window.localStorage.getItem('mb-layout') || 'masonry';
+  });
+  function pickLayout(v) {
+    setLayout(v);
+    try { window.localStorage.setItem('mb-layout', v); } catch {}
+  }
   const [newBoard, setNewBoard] = useState(false);
   const [added, setAdded] = useState([]);
   const [extraBoards, setExtraBoards] = useState([]);
@@ -125,33 +135,29 @@ export default function Moodboards({ data, isAdam }) {
     } catch (err) { setError(err.message); } finally { setBusy(''); }
   }
 
-  async function addLink(e) {
-    e.preventDefault();
-    if (!current) return;
-    setBusy('link'); setError('');
+  /* A pasted string is a link if it parses as http(s), and a note otherwise.
+     That is the whole classifier: it is predictable, and the person can see
+     which it will be from what they typed. */
+  async function addEntry(e) {
+    e?.preventDefault();
+    if (!current || !entry.trim()) return;
+    const raw = entry.trim();
+    const looksLikeUrl = /^https?:\/\//i.test(raw) || (/^[^\s]+\.[a-z]{2,}(\/|$)/i.test(raw) && !raw.includes(' '));
+    const kind = looksLikeUrl ? 'link' : 'note';
+    setBusy('entry'); setError('');
     try {
       const d = await call('/api/boards/block', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ board_id: current.id, kind: 'link', url: link }),
+        body: JSON.stringify({
+          board_id: current.id,
+          kind,
+          url: kind === 'link' ? (raw.startsWith('http') ? raw : `https://${raw}`) : undefined,
+          note: kind === 'note' ? raw : undefined,
+        }),
       });
       setAdded((x) => [...x, d.block]);
-      setLink('');
-    } catch (err) { setError(err.message); } finally { setBusy(''); }
-  }
-
-  async function addNote(e) {
-    e.preventDefault();
-    if (!current || !note.trim()) return;
-    setBusy('note'); setError('');
-    try {
-      const d = await call('/api/boards/block', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ board_id: current.id, kind: 'note', note }),
-      });
-      setAdded((x) => [...x, d.block]);
-      setNote(''); setAdding(false);
+      setEntry('');
     } catch (err) { setError(err.message); } finally { setBusy(''); }
   }
 
@@ -299,6 +305,13 @@ export default function Moodboards({ data, isAdam }) {
                 </div>
                 <div className="mb-controls">
                   <span className="mb-cols">
+                    {['masonry', 'grid', 'list'].map((l) => (
+                      <button key={l} className={layout === l ? 'on' : ''} onClick={() => pickLayout(l)} title={`${l} layout`}>
+                        {l}
+                      </button>
+                    ))}
+                  </span>
+                  <span className="mb-cols">
                     {[2, 3, 4].map((n) => (
                       <button key={n} className={cols === n ? 'on' : ''} onClick={() => pickCols(n)} title={`${n} columns`}>
                         {n}
@@ -314,37 +327,37 @@ export default function Moodboards({ data, isAdam }) {
               </div>
 
               {isAdam ? (
-                <>
-                  <form className="mb-add" onSubmit={addLink}>
-                    <input
-                      value={link}
-                      onChange={(e) => setLink(e.target.value)}
-                      placeholder="Paste a link: a site, an image, a film"
-                      type="url"
-                    />
-                    <button className="btn btn-sm" type="submit" disabled={busy === 'link' || !link}>
-                      {busy === 'link' ? 'Fetching' : 'Add link'}
-                    </button>
-                    <button className="btn btn-sm" type="button" onClick={() => setAdding((v) => !v)}>
-                      Note
-                    </button>
-                    <button className="btn btn-sm" type="button" onClick={() => fileRef.current?.click()}>
-                      {busy === 'upload' ? 'Uploading' : 'Upload'}
-                    </button>
-                    <input
-                      ref={fileRef} type="file" multiple hidden
-                      accept="image/*,video/mp4,application/pdf"
-                      onChange={(e) => upload(e.target.files)}
-                    />
-                  </form>
-                  {adding ? (
-                    <form className="mb-noteform" onSubmit={addNote}>
-                      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3}
-                        placeholder="A thought, a direction, a thing to look at" />
-                      <button className="btn btn-sm" type="submit" disabled={busy === 'note'}>Save note</button>
-                    </form>
-                  ) : null}
-                </>
+                <form
+                  className={'mb-add' + (dragOver ? ' over' : '')}
+                  onSubmit={addEntry}
+                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault(); setDragOver(false);
+                    if (e.dataTransfer?.files?.length) upload(e.dataTransfer.files);
+                  }}
+                  onPaste={(e) => {
+                    const f = e.clipboardData?.files;
+                    if (f?.length) { e.preventDefault(); upload(f); }
+                  }}
+                >
+                  <input
+                    value={entry}
+                    onChange={(e) => setEntry(e.target.value)}
+                    placeholder="Paste a link, type a thought, or drop a file"
+                  />
+                  <button className="btn btn-sm" type="submit" disabled={busy === 'entry' || !entry.trim()}>
+                    {busy === 'entry' ? 'Adding' : 'Add'}
+                  </button>
+                  <button className="btn btn-sm" type="button" onClick={() => fileRef.current?.click()}>
+                    {busy === 'upload' ? 'Uploading' : 'File'}
+                  </button>
+                  <input
+                    ref={fileRef} type="file" multiple hidden
+                    accept="image/*,video/mp4,application/pdf"
+                    onChange={(e) => upload(e.target.files)}
+                  />
+                </form>
               ) : null}
 
               {error ? <p className="ba-err">{error}</p> : null}
@@ -352,7 +365,10 @@ export default function Moodboards({ data, isAdam }) {
               {inBoard.length === 0 ? (
                 <div className="empty"><h3>Empty board</h3><p>Nothing in this direction yet.</p></div>
               ) : (
-                <div className="mb-grid" style={{ columnCount: cols }}>
+                <div
+                  className={'mb-grid mb-layout-' + layout}
+                  style={layout === 'masonry' ? { columnCount: cols } : layout === 'grid' ? { '--cols': cols } : undefined}
+                >
                   {inBoard.map((b) => (
                     <Block key={b.id} block={b} isAdam={isAdam} onDelete={removeBlock} />
                   ))}

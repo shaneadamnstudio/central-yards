@@ -1685,3 +1685,17 @@ a.ba-card:hover { box-shadow: 1px 2px 0 rgba(0,0,0,.12); transform: translateY(-
 .mb-cols button { border: 0; background: #fff; font: inherit; font-size: 11px; padding: 4px 8px; cursor: pointer; color: var(--faint); }
 .mb-cols button + button { border-left: 1px solid var(--rule); }
 .mb-cols button.on { background: rgba(160,137,103,.18); color: var(--black); }
+
+.mode-bar { display: flex; justify-content: flex-end; margin: -6px 0 10px; }
+
+/* layouts: masonry is the default; grid is equal tiles; list is one column */
+.mb-grid.mb-layout-grid { column-count: unset; display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 14px; }
+.mb-grid.mb-layout-grid .mb-block { margin: 0; }
+.mb-grid.mb-layout-grid .mb-media { aspect-ratio: 4 / 3; }
+.mb-grid.mb-layout-grid .mb-media img { width: 100%; height: 100%; object-fit: cover; }
+.mb-grid.mb-layout-list { column-count: unset; display: flex; flex-direction: column; gap: 10px; }
+.mb-grid.mb-layout-list .mb-block { margin: 0; display: flex; gap: 14px; align-items: flex-start; }
+.mb-grid.mb-layout-list .mb-media { width: 168px; flex: 0 0 168px; aspect-ratio: 4 / 3; }
+.mb-grid.mb-layout-list .mb-media img { width: 100%; height: 100%; object-fit: cover; }
+.mb-add.over { outline: 2px dashed var(--tan); outline-offset: 3px; }

@@ -10,7 +10,7 @@ import Social from './views/Social';
 import Finance from './views/Finance';
 import Decks from './views/Decks';
 import Brand from './views/Brand';
-import Moodboards from './views/Moodboards';
+
 import Drawer from './views/Drawer';
 import useWrite from './useWrite';
 
@@ -25,7 +25,6 @@ const VIEWS = [
   { key: 'tasks', block: 'tasks', name: 'To-do' },
   { key: 'partnerships', block: 'partnerships', name: 'Partnerships' },
   { key: 'social', block: 'social', name: 'Social' },
-  { key: 'moodboards', block: 'boards', name: 'Moodboards' },
   { key: 'decks', block: 'decks', name: 'Decks' },
   { key: 'finance', block: 'finance', name: 'Finance' },
   { key: 'budget', block: 'budget', name: 'Budget' },
@@ -337,7 +336,7 @@ export default function Workspace({ scope }) {
         {view === 'finance' && <Finance {...ctx} />}
         {view === 'decks' && <Decks {...ctx} />}
         {view === 'brand' && <Brand {...ctx} />}
-        {view === 'moodboards' && <Moodboards {...ctx} />}
+
         {view === 'budget' && (
           <div className="empty">
             <h3>Budget summary</h3>
