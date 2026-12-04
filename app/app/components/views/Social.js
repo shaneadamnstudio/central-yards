@@ -117,6 +117,12 @@ export default function Social({ data, open, isAdam, socialBoard }) {
      calendar look empty by comparison. Every hook runs before any branch. */
   const [mode, setMode] = useState(() => 'boards');
   const focusBoard = socialBoard || null;
+
+  /* a post can send you into its board; that only makes sense on the boards
+     side of the tab, so the jump also moves the view */
+  useEffect(() => {
+    if (focusBoard) setMode('boards');
+  }, [focusBoard]);
   const [stage, setStage] = useState('all');
   const [month, setMonth] = useState(() => {
     const d = new Date();
