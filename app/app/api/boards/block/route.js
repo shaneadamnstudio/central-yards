@@ -20,6 +20,36 @@ export const fetchCache = 'force-no-store';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+/** Cache the preview image in our own bucket.
+ *
+ * Hotlinking the source's og:image looked fine in testing and broke on the
+ * page: several CDNs refuse a cross-origin load, so the card showed a broken
+ * image icon. Fetching it once here also means the preview survives the source
+ * rotating its image.
+ */
+async function cacheImage(client, url) {
+  try {
+    const u = new URL(url);
+    if (!['http:', 'https:'].includes(u.protocol)) return null;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    clearTimeout(t);
+    const type = res.headers.get('content-type') || '';
+    if (!type.startsWith('image/')) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.byteLength > 6 * 1024 * 1024) return null;
+    const ext = type.split('/')[1].split('+')[0].replace('jpeg', 'jpg').slice(0, 4);
+    const path = `previews/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await client.storage.from('moodboard').upload(path, buf, {
+      contentType: type, upsert: false,
+    });
+    return error ? null : path;
+  } catch {
+    return null;
+  }
+}
+
 function sb() {
   if (!URL_ || !SERVICE) return null;
   return createClient(URL_, SERVICE, { auth: { persistSession: false } });
@@ -68,8 +98,12 @@ export async function POST(request) {
     row.url = preview.url;
     row.title = (preview.title || preview.domain).slice(0, 200);
     row.description = preview.description || '';
-    row.image_url = preview.image || '';
     row.domain = preview.domain;
+    if (preview.image) {
+      const cached = await cacheImage(client, preview.image);
+      if (cached) row.storage_path = cached;
+      else row.image_url = preview.image;   // fall back to the hotlink if it will not come
+    }
     if (preview.reason) row.description = preview.description || preview.reason;
     if (body.note) row.note = String(body.note).slice(0, 2000);
   }

@@ -1637,7 +1637,7 @@ a.ba-card:hover { box-shadow: 1px 2px 0 rgba(0,0,0,.12); transform: translateY(-
 .mb-board { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px;
   border: 0; background: none; cursor: pointer; border-radius: 2px; }
 .mb-board:hover { background: rgba(0,0,0,.03); }
-.mb-board.on { background: rgba(160,137,103,.14); }
+.mb-board.on { background: rgba(160,137,103,.2); box-shadow: inset 3px 0 0 var(--tan); }
 .mb-board-name { font-size: 13.5px; font-weight: 500; }
 .mb-board-meta { font-size: 11px; color: var(--faint); }
 .mb-main { min-width: 0; }
