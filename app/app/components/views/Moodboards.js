@@ -75,7 +75,7 @@ function Block({ block, isAdam, onDelete, onExpand }) {
   );
 }
 
-export default function Moodboards({ data, isAdam, focusBoard }) {
+export default function Moodboards({ data, isAdam, focusBoard, switcher }) {
   const boards = data.boards || [];
   const blocks = data.board_blocks || [];
   const [active, setActive] = useState(null);
@@ -259,6 +259,7 @@ export default function Moodboards({ data, isAdam, focusBoard }) {
           title="References, kept by theme"
           lede={<>Nothing here yet. A board is a creative direction: drop links, images and notes into it.</>}
         />
+        {switcher}
         {isAdam ? (
           <form className="mb-new" onSubmit={createBoard}>
             <label><span>Board</span><input name="title" required placeholder="Sea" /></label>
@@ -302,6 +303,8 @@ export default function Moodboards({ data, isAdam, focusBoard }) {
           ) : null
         }
       />
+
+      {switcher}
 
       {newBoard && isAdam ? (
         <form className="mb-new" onSubmit={createBoard}>

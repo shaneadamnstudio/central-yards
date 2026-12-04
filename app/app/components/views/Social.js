@@ -161,8 +161,7 @@ export default function Social({ data, open, isAdam, socialBoard }) {
   if (mode === 'boards') {
     return (
       <>
-        {modes}
-        <Moodboards data={data} isAdam={isAdam} focusBoard={focusBoard} />
+        <Moodboards data={data} isAdam={isAdam} focusBoard={focusBoard} switcher={modes} />
       </>
     );
   }
