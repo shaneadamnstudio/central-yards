@@ -135,17 +135,33 @@ export default function Social({ data, open, isAdam, socialBoard }) {
     [social_ideas, stage]
   );
 
+  /* The switch belongs with the content, not in the masthead corner: at that
+     size, beside the nav, nobody found it. */
   const modes = (
-    <span className="mb-cols" role="tablist" aria-label="Social views">
-      <button className={mode === 'calendar' ? 'on' : ''} onClick={() => setMode('calendar')}>Calendar</button>
-      <button className={mode === 'boards' ? 'on' : ''} onClick={() => setMode('boards')}>Moodboards</button>
-    </span>
+    <div className="social-switch" role="tablist" aria-label="Social views">
+      <button
+        role="tab"
+        aria-selected={mode === 'calendar'}
+        className={mode === 'calendar' ? 'on' : ''}
+        onClick={() => setMode('calendar')}
+      >
+        Calendar
+      </button>
+      <button
+        role="tab"
+        aria-selected={mode === 'boards'}
+        className={mode === 'boards' ? 'on' : ''}
+        onClick={() => setMode('boards')}
+      >
+        Moodboards
+      </button>
+    </div>
   );
 
   if (mode === 'boards') {
     return (
       <>
-        <div className="mode-bar">{modes}</div>
+        {modes}
         <Moodboards data={data} isAdam={isAdam} focusBoard={focusBoard} />
       </>
     );
@@ -166,8 +182,8 @@ export default function Social({ data, open, isAdam, socialBoard }) {
           }
           count={shared.length}
           countLabel="Shared ideas"
-          actions={modes}
         />
+        {modes}
         {shared.length === 0 ? (
           <div className="empty">
             <h3>Nothing shared yet</h3>
@@ -211,8 +227,8 @@ export default function Social({ data, open, isAdam, socialBoard }) {
         count={social_ideas.length}
         countLabel="Ideas in the dump"
         filter={filter}
-        actions={modes}
       />
+      {modes}
 
       {shown.length === 0 ? (
         <div className="empty">

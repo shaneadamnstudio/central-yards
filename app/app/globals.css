@@ -1757,3 +1757,13 @@ button.mb-media:hover .mb-expand { opacity: 1; }
 .dr-blank, .dr-note { display: flex; align-items: center; justify-content: center; height: 100%;
   padding: 6px; font-size: 10.5px; line-height: 1.3; text-align: center; color: var(--muted); }
 .dr-note { background: #faf8f2; }
+
+/* ---------- the view switch, where a person can see it ---------- */
+.social-switch { display: inline-flex; margin: 2px 0 20px; border: 1px solid var(--ink);
+  border-radius: 2px; overflow: hidden; }
+.social-switch button { font: inherit; font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; padding: 10px 22px; background: transparent; color: var(--ink);
+  border: 0; cursor: pointer; }
+.social-switch button + button { border-left: 1px solid var(--ink); }
+.social-switch button:hover { background: #efe9dd; }
+.social-switch button.on { background: var(--ink); color: #fff; }
