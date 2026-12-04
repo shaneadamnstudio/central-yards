@@ -22,7 +22,9 @@ import Book from './Book';
  */
 
 const GROUPS = [
-  { kind: 'brand_book', name: 'Brand book', note: 'The written system: who the brand is and how it behaves.' },
+  { kind: 'brand_book', name: 'Brand book',
+    note: 'The written system: who the brand is and how it behaves.',
+    empty: 'Not filed as a file. The client guide has internal pages, so the book is rendered as a page: use Open the brand book above.' },
   { kind: 'colour', name: 'Colours', note: 'The palette, with values that can be used.' },
   { kind: 'guideline', name: 'Guidelines', note: 'Rules for type, layout, tone and usage.' },
   { kind: 'video', name: 'Videos and films', note: 'Brand films and campaigns, finished or in folder.' },
