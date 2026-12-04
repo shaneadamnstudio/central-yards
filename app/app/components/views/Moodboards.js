@@ -96,6 +96,9 @@ export default function Moodboards({ data, isAdam }) {
   }
   const [newBoard, setNewBoard] = useState(false);
   const [added, setAdded] = useState([]);
+  /* ids removed in this session. Filtering `added` alone left server-loaded
+     blocks on screen after a successful delete, so the × looked broken. */
+  const [removed, setRemoved] = useState([]);
   const [extraBoards, setExtraBoards] = useState([]);
   const [zoom, setZoom] = useState(null);
 
@@ -123,8 +126,8 @@ export default function Moodboards({ data, isAdam }) {
   const allBlocks = useMemo(() => [...blocks, ...added], [blocks, added]);
   const current = allBoards.find((b) => b.id === active) || allBoards[0] || null;
   const inBoard = useMemo(
-    () => allBlocks.filter((b) => b.board_id === current?.id),
-    [allBlocks, current]
+    () => allBlocks.filter((b) => b.board_id === current?.id && !removed.includes(b.id)),
+    [allBlocks, current, removed]
   );
 
   async function call(url, opts) {
@@ -218,6 +221,7 @@ export default function Moodboards({ data, isAdam }) {
     setError('');
     try {
       await call(`/api/boards/block?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      setRemoved((r) => [...r, id]);
       setAdded((x) => x.filter((b) => b.id !== id));
     } catch (err) { setError(err.message); }
   }
