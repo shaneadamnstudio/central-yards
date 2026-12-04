@@ -137,6 +137,10 @@ export default function Brand({ data, isAdam }) {
   const [book, setBook] = useState(false);
   const assets = [...(data.brand_assets || []), ...added];
 
+  /* every hook runs before this return: an early return above useReveal would
+     change the hook order between renders and blank the page */
+  const revealRef = useReveal([assets.length]);
+
   if (book) {
     return (
       <>
@@ -148,7 +152,6 @@ export default function Brand({ data, isAdam }) {
       </>
     );
   }
-  const revealRef = useReveal([assets.length]);
 
   const byKind = (kind) => assets
     .filter((a) => a.kind === kind)
