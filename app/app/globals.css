@@ -1629,3 +1629,50 @@ a.ba-card:hover { box-shadow: 1px 2px 0 rgba(0,0,0,.12); transform: translateY(-
 .ba-thumb-mono { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ba-thumb-mono b { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--black); }
 .ba-thumb-mono i { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-style: normal; }
+
+/* ---------- moodboards ---------- */
+.mb-wrap { display: grid; grid-template-columns: 210px 1fr; gap: 26px; align-items: start; }
+@media (max-width: 820px) { .mb-wrap { grid-template-columns: 1fr; } }
+.mb-boards { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--rule); padding-right: 14px; }
+.mb-board { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px;
+  border: 0; background: none; cursor: pointer; border-radius: 2px; }
+.mb-board:hover { background: rgba(0,0,0,.03); }
+.mb-board.on { background: rgba(160,137,103,.14); }
+.mb-board-name { font-size: 13.5px; font-weight: 500; }
+.mb-board-meta { font-size: 11px; color: var(--faint); }
+.mb-main { min-width: 0; }
+.mb-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.mb-bar h2 { font-size: 19px; margin: 0; }
+.mb-theme { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; max-width: 60ch; }
+.mb-add { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.mb-add input[type=url] { flex: 1 1 320px; font: inherit; font-size: 13px; padding: 7px 9px;
+  border: 1px solid var(--rule); border-radius: 2px; background: #fff; }
+.mb-noteform { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.mb-noteform textarea { font: inherit; font-size: 13px; padding: 9px; border: 1px solid var(--rule);
+  border-radius: 2px; background: #fff; resize: vertical; }
+.mb-noteform button { align-self: flex-start; }
+.mb-grid { column-count: 3; column-gap: 14px; }
+@media (max-width: 1100px) { .mb-grid { column-count: 2; } }
+@media (max-width: 700px) { .mb-grid { column-count: 1; } }
+.mb-block { break-inside: avoid; margin: 0 0 14px; border: 1px solid var(--rule); border-radius: 3px;
+  overflow: hidden; background: #fff; }
+.mb-media { display: block; background: #f5f1e9; }
+.mb-media img { width: 100%; display: block; }
+.mb-block figcaption { padding: 10px 11px; display: flex; flex-direction: column; gap: 5px; }
+.mb-title { font-size: 13px; font-weight: 500; line-height: 1.35; }
+.mb-desc { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+.mb-note { font-size: 13px; margin: 0; white-space: pre-wrap; line-height: 1.5; }
+.mb-block.mb-note-block, .mb-note { background: transparent; }
+.mb-meta { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--faint);
+  letter-spacing: .06em; text-transform: uppercase; }
+.mb-more, .mb-del { border: 0; background: none; font: inherit; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--faint); cursor: pointer; padding: 0; }
+.mb-del { margin-left: auto; font-size: 14px; line-height: 1; }
+.mb-del:hover, .mb-more:hover { color: var(--black); }
+.mb-new { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; border: 1px solid var(--rule);
+  border-radius: 3px; padding: 12px; margin-bottom: 16px; background: #fff; }
+.mb-new label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--faint); }
+.mb-new label.grow { flex: 1 1 200px; }
+.mb-new input, .mb-new select { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--rule);
+  border-radius: 2px; background: #fff; text-transform: none; letter-spacing: 0; }

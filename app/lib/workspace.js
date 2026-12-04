@@ -43,6 +43,8 @@ function db() {
 
 export const TABLES = [
   'brand_assets',
+  'boards',
+  'board_blocks',
   'site_blocks',
   'projects',
   'project_links',
@@ -136,6 +138,24 @@ export async function loadWorkspace(scope = 'cy') {
   );
 
   /* the kit of parts: only the blocks this site has switched on */
+  /* a board is shared whole: the client sees it only when the board itself is
+     shared, and never sees an internal block inside one */
+  if (scope !== 'adam') {
+    const allowed = new Set(out.boards.map((b) => b.id));
+    out.board_blocks = out.board_blocks.filter(
+      (b) => allowed.has(b.board_id) && b.visibility !== 'internal'
+    );
+  }
+
+  /* uploaded references live in a private bucket; sign them per request */
+  out.board_blocks = await Promise.all(
+    out.board_blocks.map(async (b) => {
+      if (!b.storage_path) return b;
+      const { data, error } = await client.storage.from('moodboard').createSignedUrl(b.storage_path, 300);
+      return { ...b, image_url: error ? '' : data?.signedUrl || b.image_url };
+    })
+  );
+
   out.blocks = (out.site_blocks || [])
     .filter((b) => b.enabled)
     .sort((a, b) => (a.position || 0) - (b.position || 0))
