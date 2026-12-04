@@ -1676,3 +1676,12 @@ a.ba-card:hover { box-shadow: 1px 2px 0 rgba(0,0,0,.12); transform: translateY(-
 .mb-new label.grow { flex: 1 1 200px; }
 .mb-new input, .mb-new select { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--rule);
   border-radius: 2px; background: #fff; text-transform: none; letter-spacing: 0; }
+
+.mb-board-cover { display: block; width: 100%; height: 54px; border-radius: 2px; background-size: cover;
+  background-position: center; border: 1px solid var(--rule); margin-bottom: 5px; }
+.mb-board-cover-empty { background: #f5f1e9; }
+.mb-controls { display: flex; align-items: center; gap: 10px; }
+.mb-cols { display: inline-flex; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.mb-cols button { border: 0; background: #fff; font: inherit; font-size: 11px; padding: 4px 8px; cursor: pointer; color: var(--faint); }
+.mb-cols button + button { border-left: 1px solid var(--rule); }
+.mb-cols button.on { background: rgba(160,137,103,.18); color: var(--black); }

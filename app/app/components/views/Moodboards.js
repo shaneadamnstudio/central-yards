@@ -71,6 +71,18 @@ export default function Moodboards({ data, isAdam }) {
   const [added, setAdded] = useState([]);
   const [extraBoards, setExtraBoards] = useState([]);
   const fileRef = useRef(null);
+  /* density and cover are viewer preferences, not board data: the reference app
+     (Board) stores a layout per board plus per-viewer overrides, and only the
+     second half is worth copying here */
+  const [cols, setCols] = useState(() => {
+    if (typeof window === 'undefined') return 3;
+    const n = Number(window.localStorage.getItem('mb-cols'));
+    return [2, 3, 4].includes(n) ? n : 3;
+  });
+  function pickCols(n) {
+    setCols(n);
+    try { window.localStorage.setItem('mb-cols', String(n)); } catch {}
+  }
 
   const allBoards = [...boards, ...extraBoards];
   const allBlocks = useMemo(() => [...blocks, ...added], [blocks, added]);
@@ -248,13 +260,20 @@ export default function Moodboards({ data, isAdam }) {
       <div className="mb-wrap">
         <aside className="mb-boards">
           {allBoards.map((b) => {
-            const n = allBlocks.filter((x) => x.board_id === b.id).length;
+            const rows = allBlocks.filter((x) => x.board_id === b.id);
+            const n = rows.length;
+            const cover = rows.find((x) => x.image_url)?.image_url;
             return (
               <button
                 key={b.id}
                 className={'mb-board' + (current?.id === b.id ? ' on' : '')}
                 onClick={() => setActive(b.id)}
               >
+                {cover ? (
+                  <span className="mb-board-cover" style={{ backgroundImage: `url(${cover})` }} />
+                ) : (
+                  <span className="mb-board-cover mb-board-cover-empty" />
+                )}
                 <span className="mb-board-name">{b.title}</span>
                 <span className="mb-board-meta">
                   {n} {n === 1 ? 'block' : 'blocks'}
@@ -273,11 +292,20 @@ export default function Moodboards({ data, isAdam }) {
                   <h2>{current.title}</h2>
                   {current.theme ? <p className="mb-theme">{current.theme}</p> : null}
                 </div>
-                {isAdam ? (
-                  <button className="btn btn-sm" onClick={toggleShare} disabled={busy === 'share'}>
-                    {current.visibility === 'shared' ? 'Shared with CY · make internal' : 'Internal · share with CY'}
-                  </button>
-                ) : null}
+                <div className="mb-controls">
+                  <span className="mb-cols">
+                    {[2, 3, 4].map((n) => (
+                      <button key={n} className={cols === n ? 'on' : ''} onClick={() => pickCols(n)} title={`${n} columns`}>
+                        {n}
+                      </button>
+                    ))}
+                  </span>
+                  {isAdam ? (
+                    <button className="btn btn-sm" onClick={toggleShare} disabled={busy === 'share'}>
+                      {current.visibility === 'shared' ? 'Shared with CY · make internal' : 'Internal · share with CY'}
+                    </button>
+                  ) : null}
+                </div>
               </div>
 
               {isAdam ? (
@@ -319,7 +347,7 @@ export default function Moodboards({ data, isAdam }) {
               {inBoard.length === 0 ? (
                 <div className="empty"><h3>Empty board</h3><p>Nothing in this direction yet.</p></div>
               ) : (
-                <div className="mb-grid">
+                <div className="mb-grid" style={{ columnCount: cols }}>
                   {inBoard.map((b) => (
                     <Block key={b.id} block={b} isAdam={isAdam} onDelete={removeBlock} />
                   ))}
