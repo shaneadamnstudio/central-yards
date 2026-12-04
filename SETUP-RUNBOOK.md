@@ -286,7 +286,11 @@ These came from the Supply Co. build and are not optional. Breaking one has
 already caused bugs on this project.
 
 **Delete the row to remove something.** A cleared column is not a removal once
-a merge ignores empty values. Absence is the state.
+a merge ignores empty values. Absence is the state. The one exception is a
+moodboard block: removal sets `deleted_at`, because the person who clicked the
+wrong × needs the file back, and the nightly sweep in `scripts/purge_trash.py`
+deletes the row and the object once it has been in the bin for a day. Reads
+filter `deleted_at`; nothing else in the app soft-deletes.
 
 **Never seed a value the database also owns.** For the two contested columns,
 `seed.json` deliberately carries no `status` on tasks and no `start_date`.
