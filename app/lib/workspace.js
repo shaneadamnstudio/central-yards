@@ -122,7 +122,16 @@ export async function loadWorkspace(scope = 'cy') {
     out.brand_assets.map(async (a) => {
       if (a.storage_kind !== 'supabase' || !a.storage_path) return a;
       const { data, error } = await client.storage.from('brand').createSignedUrl(a.storage_path, 300);
-      return { ...a, url: error ? '' : data?.signedUrl || '', signed: !error };
+      const dl = await client.storage.from('brand').createSignedUrl(a.storage_path, 300, {
+        download: (a.title || 'asset').replace(/[^a-z0-9]+/gi, '-').toLowerCase()
+          + '.' + (a.storage_path.split('.').pop() || 'bin'),
+      });
+      return {
+        ...a,
+        url: error ? '' : data?.signedUrl || '',
+        downloadUrl: dl.error ? '' : dl.data?.signedUrl || '',
+        signed: !error,
+      };
     })
   );
 

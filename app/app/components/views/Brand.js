@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import useReveal from '../useReveal';
 import Masthead from '../Masthead';
+import Book from './Book';
 
 /**
  * Brand assets for the site's client.
@@ -133,7 +134,20 @@ function Uploader({ onUploaded }) {
 
 export default function Brand({ data, isAdam }) {
   const [added, setAdded] = useState([]);
+  const [book, setBook] = useState(false);
   const assets = [...(data.brand_assets || []), ...added];
+
+  if (book) {
+    return (
+      <>
+        <div className="bk-bar">
+          <button className="btn btn-sm" onClick={() => setBook(false)}>← Back to the library</button>
+          <span>Brand book, edition 1</span>
+        </div>
+        <Book data={{ brand_assets: assets }} />
+      </>
+    );
+  }
   const revealRef = useReveal([assets.length]);
 
   const byKind = (kind) => assets
@@ -156,7 +170,10 @@ export default function Brand({ data, isAdam }) {
         countLabel="Assets"
       />
 
-      {isAdam ? <Uploader onUploaded={(a) => a && setAdded((x) => [...x, a])} /> : null}
+      <div className="ba-actions">
+        <button className="btn btn-sm" onClick={() => setBook(true)}>Open the brand book</button>
+        {isAdam ? <Uploader onUploaded={(a) => a && setAdded((x) => [...x, a])} /> : null}
+      </div>
 
       <div className="ba-wrap" ref={revealRef}>
         {GROUPS.map((g) => {
