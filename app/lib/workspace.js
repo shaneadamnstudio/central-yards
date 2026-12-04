@@ -141,6 +141,9 @@ export async function loadWorkspace(scope = 'cy') {
   /* the kit of parts: only the blocks this site has switched on */
   /* a board is shared whole: the client sees it only when the board itself is
      shared, and never sees an internal block inside one */
+  /* a removal is reversible: rows go to the bin rather than the void */
+  out.board_blocks = (out.board_blocks || []).filter((b) => !b.deleted_at);
+
   if (scope !== 'adam') {
     const allowed = new Set(out.boards.map((b) => b.id));
     out.board_blocks = out.board_blocks.filter(

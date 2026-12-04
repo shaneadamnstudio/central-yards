@@ -1720,3 +1720,15 @@ button.mb-media:hover .mb-expand { opacity: 1; }
 .mb-zoom img { max-width: 100%; max-height: 78vh; object-fit: contain; background: #111; }
 .mb-zoom figcaption { display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 12.5px; }
 .mb-zoom-meta { color: var(--faint); margin-right: auto; }
+
+/* ---------- a removal you can take back ---------- */
+.mb-undo { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 70;
+  display: flex; align-items: center; gap: 16px; background: #111; color: #fff;
+  padding: 10px 12px 10px 16px; border-radius: 3px; font-size: 12.5px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.28); }
+.mb-undo .btn { background: #fff; color: #111; border-color: #fff; }
+.ba-card { position: relative; }
+.ba-hit { position: absolute; inset: 0; z-index: 1; }
+.ba-dl { position: relative; z-index: 2; font-size: 11px; letter-spacing: .08em;
+  text-transform: uppercase; border-bottom: 1px solid var(--rule); }
+.ba-dl:hover { border-bottom-color: currentColor; }

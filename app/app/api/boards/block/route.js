@@ -132,10 +132,39 @@ export async function DELETE(request) {
   const id = new URL(request.url).searchParams.get('id') || '';
   if (!id) return NextResponse.json({ error: 'Which block?' }, { status: 400 });
 
-  const { data: row } = await client.from('board_blocks').select('storage_path').eq('id', id).maybeSingle();
-  if (row?.storage_path) await client.storage.from('moodboard').remove([row.storage_path]);
-
-  const { error } = await client.from('board_blocks').delete().eq('id', id);
+  /* Marked, not destroyed. The file stays in the bucket so an undo is a click
+     rather than an apology, and a nightly sweep clears anything older than a
+     day. A hard delete here once took a photo nobody meant to lose. */
+  const { error } = await client
+    .from('board_blocks')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, id, undo: true });
+}
+
+/** Put a binned block back. */
+export async function PATCH(request) {
+  if (!(await studioOnly())) return NextResponse.json({ error: 'Studio only' }, { status: 403 });
+  const client = sb();
+  if (!client) return NextResponse.json({ error: 'Supabase is not configured' }, { status: 500 });
+
+  const url = new URL(request.url);
+  const id = url.searchParams.get('id') || '';
+  if (!id) return NextResponse.json({ error: 'Which block?' }, { status: 400 });
+
+  const { data, error } = await client
+    .from('board_blocks')
+    .update({ deleted_at: null })
+    .eq('id', id)
+    .select('*')
+    .single();
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  let block = data;
+  if (block?.storage_path) {
+    const { data: signed } = await client.storage.from('moodboard').createSignedUrl(block.storage_path, 300);
+    if (signed?.signedUrl) block = { ...block, image_url: signed.signedUrl };
+  }
+  return NextResponse.json({ ok: true, block });
 }

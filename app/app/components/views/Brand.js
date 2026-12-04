@@ -232,14 +232,15 @@ export default function Brand({ data, isAdam }) {
                     a.kind === 'colour' ? (
                       <Swatch key={a.id} asset={a} />
                     ) : (
-                      <a
-                        key={a.id}
-                        className="ba-card"
-                        href={a.url || '#'}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={a.url ? 'Open' : 'No link yet'}
-                      >
+                      <div key={a.id} className="ba-card">
+                        <a
+                          className="ba-hit"
+                          href={a.url || '#'}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={a.url ? 'Open' : 'No link yet'}
+                          aria-label={`Open ${a.title}`}
+                        />
                         <div className="ba-media"><Thumb asset={a} /></div>
                         <div className="ba-top">
                           <h4>{a.title}</h4>
@@ -249,9 +250,13 @@ export default function Brand({ data, isAdam }) {
                         <div className="ba-foot">
                           <span>{a.storage_kind === 'supabase' ? (a.signed ? 'Signed link, 5 minutes' : 'File unavailable') : a.storage_kind}</span>
                           {a.visibility === 'internal' ? <span className="chip chip-internal">Internal</span> : null}
-                          <span className="ba-open">{a.url ? 'Open' : 'Pending'}</span>
+                          {a.downloadUrl ? (
+                            <a className="ba-dl" href={a.downloadUrl} download>Download</a>
+                          ) : (
+                            <span className="ba-open">{a.url ? 'Open' : 'Pending'}</span>
+                          )}
                         </div>
-                      </a>
+                      </div>
                     )
                   ))}
                 </div>

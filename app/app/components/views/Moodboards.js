@@ -99,6 +99,8 @@ export default function Moodboards({ data, isAdam }) {
   /* ids removed in this session. Filtering `added` alone left server-loaded
      blocks on screen after a successful delete, so the × looked broken. */
   const [removed, setRemoved] = useState([]);
+  const [undo, setUndo] = useState(null);
+  const undoTimer = useRef(null);
   const [extraBoards, setExtraBoards] = useState([]);
   const [zoom, setZoom] = useState(null);
 
@@ -219,10 +221,26 @@ export default function Moodboards({ data, isAdam }) {
 
   async function removeBlock(id) {
     setError('');
+    const gone = [...added, ...(data.board_blocks || [])].find((b) => b.id === id);
     try {
       await call(`/api/boards/block?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       setRemoved((r) => [...r, id]);
       setAdded((x) => x.filter((b) => b.id !== id));
+      setUndo({ id, title: gone?.title || gone?.note || 'That block' });
+      clearTimeout(undoTimer.current);
+      undoTimer.current = setTimeout(() => setUndo(null), 9000);
+    } catch (err) { setError(err.message); }
+  }
+
+  async function undoRemove() {
+    if (!undo) return;
+    const { id } = undo;
+    clearTimeout(undoTimer.current);
+    setUndo(null);
+    try {
+      const d = await call(`/api/boards/block?id=${encodeURIComponent(id)}`, { method: 'PATCH' });
+      setRemoved((r) => r.filter((x) => x !== id));
+      if (d.block) setAdded((x) => [...x, d.block]);
     } catch (err) { setError(err.message); }
   }
 
@@ -402,6 +420,13 @@ export default function Moodboards({ data, isAdam }) {
           ) : null}
         </section>
       </div>
+
+      {undo ? (
+        <div className="mb-undo" role="status">
+          <span>Removed {String(undo.title).slice(0, 40)}</span>
+          <button className="btn btn-sm" onClick={undoRemove}>Undo</button>
+        </div>
+      ) : null}
 
       {zoom ? (
         <div className="mb-zoom" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
