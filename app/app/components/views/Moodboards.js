@@ -24,7 +24,12 @@ function Block({ block, isAdam, onDelete }) {
     <figure className={`mb-block mb-${block.kind}`}>
       {img ? (
         <a className="mb-media" href={block.url || '#'} target="_blank" rel="noreferrer">
-          <img src={img} alt={block.title || ''} loading="lazy" />
+          <img
+            src={img}
+            alt={block.title || ''}
+            loading="lazy"
+            onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
+          />
         </a>
       ) : null}
       <figcaption>

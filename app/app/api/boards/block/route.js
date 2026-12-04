@@ -27,13 +27,17 @@ const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
  * image icon. Fetching it once here also means the preview survives the source
  * rotating its image.
  */
-async function cacheImage(client, url) {
+async function cacheImage(client, url, referer) {
   try {
     const u = new URL(url);
     if (!['http:', 'https:'].includes(u.protocol)) return null;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      cache: 'no-store',
+      headers: referer ? { Referer: referer, 'User-Agent': 'Mozilla/5.0' } : { 'User-Agent': 'Mozilla/5.0' },
+    });
     clearTimeout(t);
     const type = res.headers.get('content-type') || '';
     if (!type.startsWith('image/')) return null;
@@ -100,7 +104,7 @@ export async function POST(request) {
     row.description = preview.description || '';
     row.domain = preview.domain;
     if (preview.image) {
-      const cached = await cacheImage(client, preview.image);
+      const cached = await cacheImage(client, preview.image, preview.url);
       if (cached) row.storage_path = cached;
       else row.image_url = preview.image;   // fall back to the hotlink if it will not come
     }
