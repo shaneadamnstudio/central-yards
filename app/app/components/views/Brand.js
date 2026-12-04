@@ -27,6 +27,7 @@ const GROUPS = [
   { kind: 'guideline', name: 'Guidelines', note: 'Rules for type, layout, tone and usage.' },
   { kind: 'video', name: 'Videos and films', note: 'Brand films and campaigns, finished or in folder.' },
   { kind: 'logo', name: 'Logos', note: 'Approved marks, in the formats people need.' },
+  { kind: 'image', name: 'Imagery', note: 'Renders, textures and shapes the identity is applied with.' },
   { kind: 'other', name: 'Other', note: 'Anything else the client should have to hand.' },
 ];
 
@@ -44,10 +45,10 @@ function Swatch({ asset }) {
   );
 }
 
-const KINDS = ['brand_book', 'colour', 'guideline', 'video', 'logo', 'other'];
+const KINDS = ['brand_book', 'colour', 'guideline', 'video', 'logo', 'image', 'other'];
 const KIND_LABEL = {
   brand_book: 'Brand book', colour: 'Colour', guideline: 'Guideline',
-  video: 'Video or film', logo: 'Logo', other: 'Other',
+  video: 'Video or film', logo: 'Logo', image: 'Image', other: 'Other',
 };
 
 /** Studio-only upload. The API refuses a client scope regardless of this
