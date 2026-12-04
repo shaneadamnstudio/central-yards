@@ -61,6 +61,7 @@ export const TABLES = [
 /* tables that carry a visibility column. activation_support does not. */
 const SCOPED = new Set([
   'brand_assets',
+  'boards',
   'projects',
   'project_links',
   'tasks',
