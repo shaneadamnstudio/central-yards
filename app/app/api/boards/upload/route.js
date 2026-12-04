@@ -21,7 +21,8 @@ const BUCKET = 'moodboard';
 const MAX_BYTES = 20 * 1024 * 1024;
 
 const ALLOWED = new Set([
-  'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif',
+  'image/heic', 'image/heif',          // phones. kept as-is: no server-side decoder for HEIF
   'video/mp4', 'application/pdf',
 ]);
 
@@ -92,5 +93,13 @@ export async function POST(request) {
     await client.storage.from(BUCKET).remove([path]);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ block: data }, { status: 201 });
+
+  /* sign it before returning. Without this the row goes back with an empty
+     image_url, so the card the person just added renders as a filename until
+     the page is reloaded: it looks like the upload failed when it did not. */
+  const { data: signed } = await client.storage.from(BUCKET).createSignedUrl(path, 300);
+  return NextResponse.json(
+    { block: { ...data, image_url: signed?.signedUrl || '' } },
+    { status: 201 },
+  );
 }

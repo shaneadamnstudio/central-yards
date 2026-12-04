@@ -114,6 +114,13 @@ export async function POST(request) {
 
   const { data, error } = await client.from('board_blocks').insert(row).select('*').single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  /* a cached preview lives in our bucket, so sign it before returning: the card
+     should show its picture immediately, not after a reload */
+  if (row.storage_path) {
+    const { data: signed } = await client.storage.from('moodboard').createSignedUrl(row.storage_path, 300);
+    if (signed?.signedUrl) return NextResponse.json({ block: { ...data, image_url: signed.signedUrl } }, { status: 201 });
+  }
   return NextResponse.json({ block: data }, { status: 201 });
 }
 

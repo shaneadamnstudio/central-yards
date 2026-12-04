@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Masthead from '../Masthead';
 
 /**
@@ -17,20 +17,32 @@ function domainOf(url) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
 }
 
-function Block({ block, isAdam, onDelete }) {
+function Block({ block, isAdam, onDelete, onExpand }) {
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
   const img = block.image_url || '';
+  const name = block.title || 'File';
+  const heic = /\.(heic|heif)$/i.test(name) || /\.(heic|heif)$/i.test(block.storage_path || '');
+
   return (
     <figure className={`mb-block mb-${block.kind}`}>
-      {img ? (
-        <a className="mb-media" href={block.url || '#'} target="_blank" rel="noreferrer">
-          <img
-            src={img}
-            alt={block.title || ''}
-            loading="lazy"
-            onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
-          />
-        </a>
+      {img && !failed ? (
+        <button
+          className="mb-media"
+          type="button"
+          onClick={() => onExpand?.(block)}
+          title="Open larger"
+          aria-label={`Open ${name} larger`}
+        >
+          <img src={img} alt={name} loading="lazy" onError={() => setFailed(true)} />
+          <span className="mb-expand" aria-hidden="true">Open</span>
+        </button>
+      ) : block.kind === 'image' && !failed ? (
+        <div className="mb-noimg">
+          <b>{heic ? 'HEIC' : 'File'}</b>
+          <span>{heic ? 'Opens on a phone or in Preview. Browsers cannot show it.' : 'No preview available'}</span>
+          {block.url ? <a href={block.url} target="_blank" rel="noreferrer">Open the file</a> : null}
+        </div>
       ) : null}
       <figcaption>
         {block.kind === 'note' ? (
@@ -85,6 +97,14 @@ export default function Moodboards({ data, isAdam }) {
   const [newBoard, setNewBoard] = useState(false);
   const [added, setAdded] = useState([]);
   const [extraBoards, setExtraBoards] = useState([]);
+  const [zoom, setZoom] = useState(null);
+
+  useEffect(() => {
+    if (!zoom) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setZoom(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoom]);
   const fileRef = useRef(null);
   /* density and cover are viewer preferences, not board data: the reference app
      (Board) stores a layout per board plus per-viewer overrides, and only the
@@ -370,7 +390,7 @@ export default function Moodboards({ data, isAdam }) {
                   style={layout === 'masonry' ? { columnCount: cols } : layout === 'grid' ? { '--cols': cols } : undefined}
                 >
                   {inBoard.map((b) => (
-                    <Block key={b.id} block={b} isAdam={isAdam} onDelete={removeBlock} />
+                    <Block key={b.id} block={b} isAdam={isAdam} onDelete={removeBlock} onExpand={setZoom} />
                   ))}
                 </div>
               )}
@@ -378,6 +398,22 @@ export default function Moodboards({ data, isAdam }) {
           ) : null}
         </section>
       </div>
+
+      {zoom ? (
+        <div className="mb-zoom" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
+          <figure onClick={(e) => e.stopPropagation()}>
+            <img src={zoom.image_url} alt={zoom.title || ''} />
+            <figcaption>
+              <span>{zoom.title || ''}</span>
+              <span className="mb-zoom-meta">
+                {zoom.domain || zoom.kind}
+                {zoom.url ? <> · <a href={zoom.url} target="_blank" rel="noreferrer">Source</a></> : null}
+              </span>
+              <button className="btn btn-sm" onClick={() => setZoom(null)}>Close</button>
+            </figcaption>
+          </figure>
+        </div>
+      ) : null}
     </>
   );
 }
