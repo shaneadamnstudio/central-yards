@@ -57,6 +57,7 @@ export default function Social({ data, open, isAdam }) {
           }
           count={shared.length}
           countLabel="Shared ideas"
+          actions={modes}
         />
         {shared.length === 0 ? (
           <div className="empty">

@@ -136,7 +136,7 @@ export default function Tasks({ data, open, setTaskStatus }) {
                       >
                         {projName[t.project_id]}
                       </button>
-                    ) : <span style={{ color: 'var(--faint)' }}>None</span>}
+                    ) : <span style={{ color: 'var(--faint)' }} title="No project linked">—</span>}
                   </td>
                   <td className={late ? 'overdue' : ''} style={{ whiteSpace: 'nowrap' }}>
                     {t.due_date ? fmt(t.due_date) : 'No date'}
