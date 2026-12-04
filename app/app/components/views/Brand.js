@@ -224,7 +224,7 @@ export default function Brand({ data, isAdam }) {
 
               {rows.length === 0 ? (
                 <div className="ba-empty">
-                  Nothing here yet. Supply the file and it will be listed with the rest.
+                  {g.empty || 'Nothing here yet. Supply the file and it will be listed with the rest.'}
                 </div>
               ) : (
                 <div className="ba-grid">
