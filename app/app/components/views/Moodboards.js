@@ -104,11 +104,6 @@ export default function Moodboards({ data, isAdam, focusBoard }) {
   const [extraBoards, setExtraBoards] = useState([]);
   const [zoom, setZoom] = useState(null);
 
-  /* the drawer can hand us a board to open, and so can a reload of that intent */
-  useEffect(() => {
-    if (focusBoard && allBoards.some((b) => b.id === focusBoard)) setActive(focusBoard);
-  }, [focusBoard, allBoards]);
-
   useEffect(() => {
     if (!zoom) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setZoom(null); };
@@ -130,6 +125,13 @@ export default function Moodboards({ data, isAdam, focusBoard }) {
   }
 
   const allBoards = [...boards, ...extraBoards];
+
+  /* the drawer can hand us a board to open. This runs after allBoards exists:
+     referencing it above the declaration is a render-time crash, which is how
+     the whole Social tab went blank for a minute. */
+  useEffect(() => {
+    if (focusBoard && allBoards.some((b) => b.id === focusBoard)) setActive(focusBoard);
+  }, [focusBoard, allBoards]);
   const allBlocks = useMemo(() => [...blocks, ...added], [blocks, added]);
   const current = allBoards.find((b) => b.id === active) || allBoards[0] || null;
   const inBoard = useMemo(
