@@ -31,6 +31,36 @@ const GROUPS = [
   { kind: 'other', name: 'Other', note: 'Anything else the client should have to hand.' },
 ];
 
+/** A visual for every card. Real where we have one: the file itself for a
+    resident image or mark, the Figma oEmbed thumbnail for a deck. Where there is
+    no picture, a typographic tile naming the kind and format, because an empty
+    grey box reads as a broken image. */
+function Thumb({ asset }) {
+  const fmt = (asset.format || '').toUpperCase();
+  if (asset.thumb_url) {
+    return <img src={asset.thumb_url} alt={asset.title} loading="lazy" className="ba-thumb-cover" />;
+  }
+  if (asset.url && (asset.kind === 'logo' || asset.kind === 'image')) {
+    return (
+      <img
+        src={asset.url}
+        alt={asset.title}
+        loading="lazy"
+        className={asset.kind === 'logo' ? 'ba-thumb-mark' : 'ba-thumb-cover'}
+      />
+    );
+  }
+  if (asset.kind === 'colour' && asset.value) {
+    return <span className="ba-thumb-chip" style={{ background: asset.value }} />;
+  }
+  return (
+    <span className="ba-thumb-mono">
+      <b>{fmt || asset.kind.replace('_', ' ')}</b>
+      <i>{asset.storage_kind}</i>
+    </span>
+  );
+}
+
 function Swatch({ asset }) {
   const hex = (asset.value || '').trim();
   return (
@@ -208,6 +238,7 @@ export default function Brand({ data, isAdam }) {
                         rel="noreferrer"
                         title={a.url ? 'Open' : 'No link yet'}
                       >
+                        <div className="ba-media"><Thumb asset={a} /></div>
                         <div className="ba-top">
                           <h4>{a.title}</h4>
                           {a.format ? <span className="ba-format">{a.format}</span> : null}
